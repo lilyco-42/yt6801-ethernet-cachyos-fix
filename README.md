@@ -45,7 +45,7 @@ sudo ethtool -K enp1s0 tso off gso off gro off
 #    limine: /etc/default/limine 的 KERNEL_CMDLINE[default] 与 /boot/limine.conf
 
 # 3. 降低 pacman 并发、清理残留
-sudo sed -i 's/^ParallelDownloads = 10/ParallelDownloads = 5/' /etc/pacman.conf
+sudo sed -i -E 's/^#?ParallelDownloads[[:space:]]*=[[:space:]]*[0-9]+/ParallelDownloads = 5/' /etc/pacman.conf
 sudo rm -f /var/cache/pacman/pkg/*.part /var/lib/pacman/db.lck
 
 # 4. 重启后验证

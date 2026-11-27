@@ -10,10 +10,14 @@ echo
 echo "=== 2. PCIe ASPM（应为 L1 Enabled=诱因；内核参数 off 后重启才会改变）==="
 BUS=$(ethtool -i "$IFACE" 2>/dev/null | awk '/^bus-info:/{print $2}')
 if [ -n "$BUS" ] && command -v lspci >/dev/null 2>&1; then
-  lspci -vv -s "$BUS" 2>/dev/null | grep -iE 'LnkCap:|LnkCtl:' | head -2 ||
-    sudo -n lspci -vv -s "$BUS" 2>/dev/null | grep -iE 'LnkCap:|LnkCtl:' | head -2
-  if ! lspci -vv -s "$BUS" 2>/dev/null | grep -qi 'LnkCap:'; then
-    echo "LnkCap 读取失败：需要 sudo 或非 root 权限不足（可手动 sudo lspci -vv -s $BUS）"
+  LNK=$(lspci -vv -s "$BUS" 2>/dev/null | grep -iE 'LnkCap:|LnkCtl:')
+  if [ -z "$LNK" ]; then
+    LNK=$(sudo -n lspci -vv -s "$BUS" 2>/dev/null | grep -iE 'LnkCap:|LnkCtl:')
+  fi
+  if [ -n "$LNK" ]; then
+    printf '%s\n' "$LNK" | head -2
+  else
+    echo "LnkCap 读取失败：请手动 sudo lspci -vv -s $BUS"
   fi
 else
   echo "lspci 不可用"
@@ -25,7 +29,7 @@ ethtool -k "$IFACE" 2>/dev/null | grep -iE '^(tcp-segmentation-offload|generic-s
 
 echo
 echo "=== 4. 内核启动参数（重启后应含 pcie_aspm=off）==="
-grep -o 'pcie_aspm=[a-z]*' /proc/cmdline || echo "未发现 pcie_aspm 参数"
+grep -o 'pcie_aspm=[a-z]*' /proc/cmdline || echo "未发现 pcie_aspm 参数（需重启生效）"
 
 echo
 echo "=== 5. 近 1 天 tx timeout / link down 次数 ==="
@@ -40,7 +44,8 @@ journalctl -u NetworkManager --since '1 day ago' --no-pager 2>/dev/null | grep -
 
 echo
 echo "=== 7. pacman 残留 .part（应为 0）==="
-ls /var/cache/pacman/pkg/*.part 2>/dev/null | wc -l
+printf 'pacman 残留 .part: '
+find /var/cache/pacman/pkg -maxdepth 1 -name '*.part' -type f 2>/dev/null | wc -l
 
 echo
 echo "=== 8. dispatcher 脚本是否就位 ==="
