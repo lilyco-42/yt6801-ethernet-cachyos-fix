@@ -1,6 +1,11 @@
 --- a/etc/pacman.conf
 +++ b/etc/pacman.conf
 @@ -37,7 +37,7 @@
--#ParallelDownloads = 5
-+# 本次：10 -> 5，降低不稳定链路上的并发下载中断概率
+ #CheckSpace
+ VerbosePkgLists
+ DisableDownloadTimeout
+-ParallelDownloads = 10
 +ParallelDownloads = 5
+ DownloadUser = alpm
+ #DisableSandbox
+
