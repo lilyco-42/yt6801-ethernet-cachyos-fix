@@ -89,6 +89,7 @@ sudo pacman -Syu
 改动前的备份均以 `*.bak-ethfix` 后缀保留在本机：
 
 - `/boot/limine.conf.bak-ethfix`
+- `/etc/default/limine.bak-ethfix`
 - `/etc/limine-entry-tool.conf.bak-ethfix`
 - `/etc/pacman.conf.bak-ethfix`
 
