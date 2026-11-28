@@ -1,0 +1,3 @@
+# yt6801：开机时在链路控制寄存器关闭 PCIe ASPM L1（pcie_aspm=off 实测不生效）。
+# 安装：sudo cp 99-yt6801-aspm-off.rules /etc/udev/rules.d/ && sudo udevadm control --reload-rules
+ACTION=="add|change", SUBSYSTEM=="pci", ATTR{vendor}=="0x1f0a", ATTR{device}=="0x6801", RUN+="/usr/bin/setpci -s %k 80.w=0140"

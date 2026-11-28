@@ -1,5 +1,7 @@
 #!/bin/sh
-# NetworkManager dispatcher：yt6801 网卡 up 时关闭 offload，规避 tx timeout
+# NetworkManager dispatcher：yt6801 网卡 up 时关闭 offload 与 PCIe ASPM L1。
+# 仅靠 pcie_aspm=off 不够：驱动/固件仍会把 LnkCtl 的 ASPM L1 重新打开（实测 0x0142），
+# 必须在链路控制寄存器层面写回 0x0140。
 # 安装：sudo cp 99-yt6801-offload /etc/NetworkManager/dispatcher.d/ && sudo chmod 755 /etc/NetworkManager/dispatcher.d/99-yt6801-offload
 IFACE="$1"
 ACTION="$2"
@@ -7,6 +9,8 @@ ACTION="$2"
 case "$ACTION" in
   up|dhcp4-change)
     /usr/sbin/ethtool -K "$IFACE" tso off gso off gro off 2>/dev/null || true
+    # PCIe cap 0x70 -> Link Control 0x80：清 bit1:0（ASPM Control）保留其余位。
+    /usr/bin/setpci -s 01:00.0 80.w=0140 2>/dev/null || true
     ;;
 esac
 exit 0
